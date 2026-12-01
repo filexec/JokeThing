@@ -1,5 +1,6 @@
 package filexec.jokething;
 
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -7,10 +8,11 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.Scanner;
 
 import org.json.JSONException;
 import org.json.JSONObject;
-
 
 public class JokeThing {
 
@@ -61,6 +63,31 @@ public class JokeThing {
 	}
 	
 	/**
+	 * Checks if a category is valid, meant to be used in the main() function. 
+	 * Otherwise, choose Programming.
+	 * @param String category
+	 * @return String 
+	 */
+	public static String matchCategory(String category) {
+		ArrayList<String> categories = new ArrayList<>() {
+			{
+				add("Programming");
+				add("Misc");
+				add("Dark");
+				add("Pun");
+				add("Spooky");
+				add("Christmas");
+				
+			}
+		};
+		if (categories.contains(category)) {
+			return category;
+		} else {
+			return "Programming";
+		}
+	}
+	
+	/**
 	 * Create a file containing a name provided with supplied data from displayJoke. 
 	 * @param String name - The name of the file.
 	 * @return File of the specific name (and output from displayJoke). 
@@ -86,14 +113,29 @@ public class JokeThing {
 	}
 	
 	public static void main(String[] args) throws JSONException, IOException, InterruptedException {
-		/* 
-		 * TODO: Get user input for both the category and type.
-		 * TODO: If the user does not give a correct category, default to Programming.
-		 * TODO: If the user tries to type an iteration of onepart or twopart, default it to either.
-		 * TODO: If time permits, ask the user if they want it in a file, create it: or, ignore them and make it.	
-		 */
-		//displayJoke("Programming", "twopart");
-		createFile("joke", "Programming", "single");
+		
+		Scanner in = new Scanner(System.in);
+		System.out.println("Please give the file a name:");
+		String fn = in.nextLine();
+		System.out.println("Please select from the following categories:");
+		System.out.println("Programming, Misc, Dark, Pun, Spooky, Christmas");
+		String category = matchCategory(in.nextLine());
+		System.out.println(category);
+		System.out.println("Please select either a single or twopart joke.");
+		String type = in.nextLine();
+		createFile(fn, category, type);
+		
+		Scanner out = new Scanner(new File(fn + ".txt"));
+		System.out.println();
+		System.out.println("Here's what was written:");
+		System.out.println(fn + ".txt");
+		while (out.hasNextLine()) {
+			System.out.println(out.nextLine());
+		}
+
+		out.close();
+		in.close();
+		
 	}
 
 }
